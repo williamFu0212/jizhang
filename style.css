@@ -2,6 +2,7 @@
 @font-face { font-family: Numerals; src: url("./numerals.woff2") format("woff2"); font-display: swap; }
 
 :root {
+  color-scheme: only light;
   --jade-1: #11705a; --jade-2: #0a4636; --jade-3: #06302a; --gold: #e6cb8b; --gold-deep: #a57c2c;
   --on-cover: #f4fbf7; --on-cover-soft: #d5e9df;
   --paper: #e3ede8; --paper-2: #f1f6f3; --sheet: #fdfefd; --tile: #eef5f1; --key: #eff5f2; --pick: #fdfefd; --ink: #10261e; --soft: #4d6459;
@@ -14,15 +15,15 @@
   color: var(--ink); background: var(--paper);
   -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --jade-1: #0e5745; --jade-2: #083a2e; --jade-3: #052620;
-    --paper: #0a1512; --paper-2: #0f1f1a; --sheet: #162822; --tile: #1e342c; --key: #1e332b; --pick: #41695a; --ink: #ebf4ef; --soft: #a3bbb0;
-    --rule: #294138; --engrave: #58b393; --engrave-opacity: .13;
-    --seal-1: #cf453b; --seal-2: #a62a23; --bar-1: #6cc9a6; --bar-2: #3f9e7d; --track: #233a32;
-    --income: #7ad7b1; --danger: #ff9d95; --focus: #7ad7b1;
-    --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
-  }
+/* 深淺由 App 的「外觀」設定決定（app.js 的 applyTheme），不直接跟著手機。 */
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --jade-1: #0e5745; --jade-2: #083a2e; --jade-3: #052620;
+  --paper: #0a1512; --paper-2: #0f1f1a; --sheet: #162822; --tile: #1e342c; --key: #1e332b; --pick: #41695a; --ink: #ebf4ef; --soft: #a3bbb0;
+  --rule: #294138; --engrave: #58b393; --engrave-opacity: .13;
+  --seal-1: #cf453b; --seal-2: #a62a23; --bar-1: #6cc9a6; --bar-2: #3f9e7d; --track: #233a32;
+  --income: #7ad7b1; --danger: #ff9d95; --focus: #7ad7b1;
+  --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -64,9 +65,11 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .bar h1 { font-size: 24px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
 .bar h1.start { padding-left: 8px; }
 .bar .end { margin-left: auto; }
-.month { display: grid; justify-items: center; min-width: 92px; line-height: 1; }
+.month { display: grid; justify-items: center; min-width: 96px; min-height: 56px; padding: 0 4px; line-height: 1; border-radius: 14px; }
+.month:active { background: #ffffff1f; }
+.month svg { width: 16px; height: 16px; margin-left: 3px; stroke-width: 2.4; vertical-align: -1px; }
 .month small { font-size: 14px; font-weight: 500; letter-spacing: .08em; color: var(--on-cover-soft); }
-.month span { font-size: 18px; letter-spacing: 0; }
+.month span { font-size: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
 .month b { font-size: 44px; line-height: 1.05; margin-right: 3px; }
 .pill { font-size: 14px; font-weight: 600; padding: 0 14px; height: 36px; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 18px; margin-left: 4px; }
 /* 存摺卡：雙線框像鈔票的邊框，欄位之間是撕線 */
@@ -140,7 +143,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #tabs {
   position: fixed; inset: auto 0 calc(12px + env(safe-area-inset-bottom)); width: min(calc(100% - 24px), 536px); margin: 0 auto; z-index: 1;
   display: grid; grid-template-columns: 1fr 1.450fr 1fr; align-items: center; gap: 6px; padding: 8px; border-radius: 24px;
-  background: color-mix(in srgb, var(--sheet) 90%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--float), 0 0 0 1px var(--rule);
+  background: var(--sheet); box-shadow: var(--float), 0 0 0 1px var(--rule);
 }
 #tabs button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 58px; font-size: 14px; font-weight: 600; color: var(--soft); border-radius: 17px; }
 #tabs button[aria-current] { color: var(--income); background: var(--tile); }
@@ -168,6 +171,17 @@ dialog[open] { animation: rise .26s cubic-bezier(.2, .8, .2, 1); }
 .tall[open] { display: flex; flex-direction: column; }
 .tall .scroll { flex: 1; overflow: auto; margin-inline: calc(-1 * var(--edge)); padding-bottom: 16px; }
 .detail-sum { padding: 0 var(--edge); color: var(--soft); }
+
+/* 選擇年月 */
+.years { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--edge)); padding: 6px var(--edge) 14px; }
+.years button { flex: none; min-height: 46px; padding: 0 18px; font-size: 21px; border-radius: 14px; background: var(--tile); }
+.months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.months button { position: relative; min-height: 64px; padding-bottom: 6px; border-radius: 16px; background: var(--tile); }
+.months b { font-size: 25px; margin-right: 2px; }
+.months .now { color: var(--danger); font-weight: 700; }
+.months .used::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--bar-1); }
+.years button[aria-pressed=true], .months button[aria-pressed=true] { color: var(--sheet); background: var(--income); }
+.months button[aria-pressed=true]::after { background: currentColor; }
 
 /* 記一筆：金額寫在像支票的翡翠底上 */
 .entry[open] { display: flex; flex-direction: column; gap: 10px; }

@@ -30,13 +30,14 @@ export function open(onLost) {
 
 export async function loadAll() {
   const t = db.transaction(['tx', 'cat', 'meta']);
-  const [txs, cats, lastBackupAt, changedAt] = await Promise.all([
+  const [txs, cats, lastBackupAt, changedAt, theme] = await Promise.all([
     request(t.objectStore('tx').getAll()),
     request(t.objectStore('cat').getAll()),
     request(t.objectStore('meta').get('lastBackupAt')),
     request(t.objectStore('meta').get('changedAt')),
+    request(t.objectStore('meta').get('theme')),
   ]);
-  return { txs, cats, lastBackupAt: lastBackupAt ?? 0, changedAt: changedAt ?? 0 };
+  return { txs, cats, lastBackupAt: lastBackupAt ?? 0, changedAt: changedAt ?? 0, theme: theme ?? 'light' };
 }
 
 export function write({ putTx = [], delTx = [], putCat = [], meta = {} }) {

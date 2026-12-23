@@ -40,7 +40,7 @@ const coin = emoji => h('span', { class: 'coin', 'aria-hidden': 'true' }, emoji)
 
 const ICONS = {
   list: 'M5 6h14M5 12h14M5 18h9', stats: 'M6 19v-7M12 19V5M18 19v-10', plus: 'M12 5v14M5 12h14',
-  prev: 'M14.5 6 8.5 12l6 6', next: 'm9.5 6 6 6-6 6', up: 'm6 14.5 6-6 6 6', close: 'm6 6 12 12M18 6 6 18',
+  prev: 'M14.5 6 8.5 12l6 6', next: 'm9.5 6 6 6-6 6', up: 'm6 14.5 6-6 6 6', down: 'm6 9.5 6 6 6-6', close: 'm6 6 12 12M18 6 6 18',
   back: 'M9 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-6-6zM11.500 9.500l5 5M16.500 9.500l-5 5',
   gear: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 5.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400M9 13.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400',
 };
@@ -58,7 +58,7 @@ function icon(name) {
 /* ---------- 狀態 ---------- */
 
 const state = {
-  txs: [], cats: [], lastBackupAt: 0, changedAt: 0,
+  txs: [], cats: [], lastBackupAt: 0, changedAt: 0, theme: 'light',
   tab: 'list', month: L.toDateKey().slice(0, 7), months: 1, type: 'expense', today: L.toDateKey(),
 };
 const catOf = id => state.cats.find(c => c.id === id) ?? { id, name: '未知類別', emoji: '❔', archived: true };
@@ -372,6 +372,38 @@ function banner() {
   return null;
 }
 
+// 直接選年月。年份從最早有帳的那年列到明年，至少列出最近五年。
+function openMonthPicker() {
+  const used = new Set(state.txs.map(t => t.date.slice(0, 7)));
+  const thisYear = Number(state.today.slice(0, 4));
+  let year = Number(state.month.slice(0, 4));
+  const known = [year, thisYear - 4, thisYear + 1, ...[...used].map(k => Number(k.slice(0, 4)))];
+  const first = known.reduce((a, b) => Math.min(a, b)), last = known.reduce((a, b) => Math.max(a, b));
+  const chips = Array.from({ length: last - first + 1 }, (_, i) => first + i).map(y =>
+    h('button', { type: 'button', class: 'fig', 'aria-label': `${y}年`, onclick: () => { year = y; draw(); } }, String(y)));
+  const years = h('div', { class: 'years', role: 'group', 'aria-label': '年份' }, chips);
+  const months = h('div', { class: 'months', role: 'group', 'aria-label': '月份' });
+  let close;
+  const draw = () => {
+    chips.forEach((b, i) => b.setAttribute('aria-pressed', String(first + i === year)));
+    months.replaceChildren(...Array.from({ length: 12 }, (_, i) => {
+      const key = `${year}-${String(i + 1).padStart(2, '0')}`;
+      return h('button', {
+        type: 'button', 'aria-pressed': String(key === state.month), 'aria-label': `${year}年${i + 1}月${used.has(key) ? '，有帳' : ''}`,
+        class: [key === state.today.slice(0, 7) && 'now', used.has(key) && 'used'].filter(Boolean).join(' '),
+        onclick: () => { state.month = key; close(); render(); scrollTo(0, 0); },
+      }, h('b', { class: 'fig' }, String(i + 1)), '月');
+    }));
+  };
+  close = dialog('選擇年月', 'sheet', (el, shut) => {
+    draw();
+    el.append(dialogHead('選擇年月', shut), years, months, h('p', { class: 'hint' }, '有圓點的月份記過帳'));
+    return draw;
+  });
+  const now = chips[year - first];
+  years.scrollLeft = now.offsetLeft - (years.clientWidth - now.offsetWidth) / 2;
+}
+
 function listPage() {
   const [y, m] = state.month.split('-').map(Number);
   const txs = L.between(state.txs, L.monthRange(state.month));
@@ -382,7 +414,8 @@ function listPage() {
     h('header', { class: 'cover with-book' },
       h('div', { class: 'bar' },
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': '上個月', onclick: go(-1) }, icon('prev')),
-        h('h1', { class: 'month' }, h('small', {}, `${y}年`), h('span', {}, h('b', { class: 'fig' }, String(m)), '月')),
+        h('h1', {}, h('button', { type: 'button', class: 'month', 'aria-haspopup': 'dialog', 'aria-label': `${y}年${m}月，點一下選擇年月`, onclick: openMonthPicker },
+          h('small', {}, `${y}年`), h('span', {}, h('b', { class: 'fig' }, String(m)), '月', icon('down')))),
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': '下個月', onclick: go(1) }, icon('next')),
         !isNow && h('button', { type: 'button', class: 'pill', onclick: () => { state.month = state.today.slice(0, 7); render(); } }, '回本月'),
         h('button', { type: 'button', class: 'icon-btn end', 'aria-label': '設定', onclick: () => show('settings') }, icon('gear'))),
@@ -511,6 +544,14 @@ async function restore(file) {
 
 /* ---------- 設定 ---------- */
 
+const THEMES = [['light', '淺色'], ['dark', '深色'], ['auto', '跟隨手機']];
+const phoneDark = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const dark = state.theme === 'dark' || (state.theme === 'auto' && phoneDark.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+}
+phoneDark.addEventListener('change', applyTheme);
+
 // 固定放在頁面外層。選檔時 App 會進入背景再回來重畫，欄位若在頁面裡會被換掉而收不到檔案。
 const filePicker = h('input', { type: 'file', accept: '.json,.txt,application/json,text/plain', hidden: true,
   onchange: () => { restore(filePicker.files[0]); filePicker.value = ''; } });
@@ -533,6 +574,8 @@ function settingsPage() {
         h('button', { type: 'button', class: 'primary', onclick: () => backup() }, '備份帳目'),
         h('button', { type: 'button', onclick: () => backup(true) }, '下載備份檔'),
         h('button', { type: 'button', onclick: () => filePicker.click() }, '從備份檔還原'))),
+    h('section', { class: 'block' }, h('h2', {}, '外觀'),
+      segment('外觀', THEMES, state.theme, theme => save({ meta: { theme } }))),
     catList('expense'), catList('income'),
     gone.length > 0 && h('section', { class: 'block' }, h('h2', {}, '已刪除的類別'),
       h('ul', { class: 'cat-list' }, gone.map(c => h('li', {}, h('span', { class: 'cat' }, coin(c.emoji), `${c.name}（${word(c.type)}）`),
@@ -559,6 +602,7 @@ function syncToday() {
 
 function render() {
   syncToday();
+  applyTheme();
   $('page').replaceChildren(...PAGES[state.tab]().flat(Infinity).filter(Boolean));
   const tab = (id, text, name) => h('button', { type: 'button', 'aria-current': state.tab === id ? 'page' : undefined, onclick: () => show(id) }, icon(name), h('span', {}, text));
   $('tabs').replaceChildren(tab('list', '明細', 'list'),

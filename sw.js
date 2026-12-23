@@ -1,7 +1,7 @@
 'use strict';
 // build.js 會依檔案內容填入版本號和清單。這裡只快取程式檔案，帳目存在 IndexedDB，不經過這裡。
 const PREFIX = 'jizhang-';
-const CACHE = PREFIX + 'df612a2e2a36';
+const CACHE = PREFIX + '34ec41aca8be';
 const root = new URL('./', self.registration.scope).href;
 const files = new Set(["./","style.css","app.js","ledger.js","db.js","install.js","app.webmanifest","rosette.svg","waves.svg","numerals.woff2","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable.png"].map(f => new URL(f, root).href));
 
