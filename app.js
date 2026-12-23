@@ -34,6 +34,10 @@ function dayLabel(key) {
 const slash = key => key.split('-').map(Number).join('/');
 const percent = s => s > 0 && s < 0.01 ? '不到 1%' : `${Math.round(s * 100)}%`;
 
+// 數字很長時縮小字級，避免折行。
+const fit = n => { const len = fmt(n).length; return len <= 7 ? 'fit-l' : len <= 9 ? 'fit-m' : len <= 11 ? 'fit-s' : 'fit-xs'; };
+const coin = emoji => h('span', { class: 'coin', 'aria-hidden': 'true' }, emoji);
+
 const ICONS = {
   list: 'M5 6h14M5 12h14M5 18h9', stats: 'M6 19v-7M12 19V5M18 19v-10', plus: 'M12 5v14M5 12h14',
   prev: 'M14.5 6 8.5 12l6 6', next: 'm9.5 6 6 6-6 6', up: 'm6 14.5 6-6 6 6', close: 'm6 6 12 12M18 6 6 18',
@@ -178,7 +182,7 @@ function openEntry(tx) {
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': '關閉', onclick: close }, icon('close')));
 
     const drawAmount = () => {
-      amount.replaceChildren(h('small', {}, `${word(draft.type)} $`), h('b', {}, fmt(Number(draft.text || 0))));
+      amount.replaceChildren(h('small', {}, `新台幣${word(draft.type)}`), h('b', { class: 'fig' }, h('i', {}, '$'), fmt(Number(draft.text || 0))));
       amount.classList.toggle('empty', !draft.text);
     };
 
@@ -334,15 +338,22 @@ async function moveUp(cat) {
 const row = t => {
   const c = catOf(t.categoryId);
   return h('li', {}, h('button', { type: 'button', class: 'tx', onclick: () => openEntry(t) },
-    h('span', { class: 'emoji', 'aria-hidden': 'true' }, c.emoji),
+    coin(c.emoji),
     h('span', { class: 'what' }, h('b', {}, c.name), t.note && h('span', { class: 'memo' }, t.note)),
-    h('span', { class: `num ${t.type}` }, signed(t))));
+    h('span', { class: `fig ${t.type}` }, signed(t))));
 };
-const dayList = txs => L.groupByDay(txs).map(({ date, items }) => {
+// 像日曆一樣，左邊是日期，右邊是當天的帳。跨月的清單會多寫月份。
+const dayList = (txs, withMonth = false) => L.groupByDay(txs).map(({ date, items }) => {
   const { income, expense } = L.totals(items);
-  return h('section', { class: 'day' }, h('h3', {}, h('span', {}, dayLabel(date)),
-    h('span', { class: 'num' }, [expense && `支出 ${fmt(expense)}`, income && `收入 ${fmt(income)}`].filter(Boolean).join('　'))),
-  h('ul', {}, items.map(row)));
+  const [y, m, d] = date.split('-').map(Number);
+  const near = dayLabel(date).slice(0, 2);
+  const sub = near === '今天' || near === '昨天' ? near : `週${WEEK[new Date(y, m - 1, d).getDay()]}`;
+  return h('section', { class: 'day' },
+    h('h3', { class: near === '今天' ? 'today' : undefined, 'aria-label': dayLabel(date) },
+      h('span', { class: 'fig' }, String(d)), h('span', {}, withMonth ? `${m}月` : sub)),
+    h('div', { class: 'card' }, h('ul', {}, items.map(row)),
+      items.length > 1 && h('p', { class: 'subtotal' }, '小計', expense > 0 && h('span', {}, '支出 ', h('b', { class: 'fig' }, fmt(expense))),
+        income > 0 && h('span', {}, '收入 ', h('b', { class: 'fig' }, fmt(income))))));
 });
 
 function banner() {
@@ -368,17 +379,16 @@ function listPage() {
   const go = n => () => { state.month = L.shiftMonth(state.month, n); render(); scrollTo(0, 0); };
   const isNow = state.month === state.today.slice(0, 7);
   return [
-    h('header', { class: 'cover' },
+    h('header', { class: 'cover with-book' },
       h('div', { class: 'bar' },
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': '上個月', onclick: go(-1) }, icon('prev')),
-        h('h1', {}, `${y}年${m}月`),
+        h('h1', { class: 'month' }, h('small', {}, `${y}年`), h('span', {}, h('b', { class: 'fig' }, String(m)), '月')),
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': '下個月', onclick: go(1) }, icon('next')),
         !isNow && h('button', { type: 'button', class: 'pill', onclick: () => { state.month = state.today.slice(0, 7); render(); } }, '回本月'),
         h('button', { type: 'button', class: 'icon-btn end', 'aria-label': '設定', onclick: () => show('settings') }, icon('gear'))),
       h('dl', { class: 'book' },
-        h('div', {}, h('dt', {}, '支出'), h('dd', {}, fmt(sum.expense))),
-        h('div', {}, h('dt', {}, '收入'), h('dd', {}, fmt(sum.income))),
-        h('div', {}, h('dt', {}, '結餘'), h('dd', {}, fmt(sum.balance))))),
+        [['支出', sum.expense], ['收入', sum.income], ['結餘', sum.balance]].map(([k, n]) =>
+          h('div', {}, h('dt', {}, k), h('dd', { class: `fig ${fit(n)}` }, fmt(n)))))),
     banner(),
     txs.length ? dayList(txs) : h('p', { class: 'empty-note' }, state.txs.length ? '這個月還沒有帳。' : '還沒有帳。按下面的「記一筆」，輸入金額再點類別就好。'),
   ];
@@ -399,17 +409,17 @@ function statsPage() {
       h('div', { class: 'bar' }, h('h1', { class: 'start' }, '統計'),
         h('button', { type: 'button', class: 'icon-btn end', 'aria-label': '設定', onclick: () => show('settings') }, icon('gear'))),
       segment('統計期間', PERIODS, state.months, v => { state.months = v; render(); }),
-      h('div', { class: 'total' }, h('span', {}, `${word(state.type)}總額`), h('b', {}, fmt(total)),
+      h('div', { class: 'total' }, h('span', {}, `${word(state.type)}總額`), h('b', { class: 'fig' }, fmt(total)),
         h('span', { class: 'range' }, `${slash(range.from)} 到 ${slash(range.to)}`))),
     h('div', { class: 'filter' }, segment('收支類型', TYPE_OPTIONS, state.type, v => { state.type = v; render(); })),
-    rows.length ? h('ol', { class: 'rank' }, rows.map(r => {
+    rows.length ? h('ol', { class: 'rank card' }, rows.map(r => {
       const c = catOf(r.categoryId);
       const fill = h('span', { class: 'fill' });
       fill.style.width = `${Math.max(r.amount / max * 100, 0.5)}%`;
       return h('li', {}, h('button', { type: 'button', onclick: () => openCategoryDetail(r.categoryId) },
-        h('span', { class: 'emoji', 'aria-hidden': 'true' }, c.emoji),
+        coin(c.emoji),
         h('span', { class: 'name' }, c.name),
-        h('span', { class: 'num' }, fmt(r.amount)),
+        h('span', { class: 'fig' }, fmt(r.amount)),
         h('span', { class: 'track', 'aria-hidden': 'true' }, fill),
         h('span', { class: 'share' }, `${percent(r.share)}，${r.count} 筆`)));
     })) : h('p', { class: 'empty-note' }, `這段期間沒有${word(state.type)}。`),
@@ -425,7 +435,7 @@ function openCategoryDetail(id) {
       const txs = L.between(state.txs, range).filter(t => t.categoryId === id);
       const sum = txs.reduce((n, t) => n + t.amount, 0);
       body.replaceChildren(h('p', { class: 'detail-sum' }, `${slash(range.from)} 到 ${slash(range.to)}，共 ${txs.length} 筆，合計 $${fmt(sum)}`),
-        ...(txs.length ? dayList(txs) : [h('p', { class: 'empty-note' }, '這段期間沒有這個類別的帳。')]));
+        ...(txs.length ? dayList(txs, true) : [h('p', { class: 'empty-note' }, '這段期間沒有這個類別的帳。')]));
     };
     draw();
     el.append(dialogHead(`${c.emoji} ${c.name}`, close), body);
@@ -511,7 +521,7 @@ function settingsPage() {
   const gone = state.cats.filter(c => c.archived);
   const catList = type => h('section', { class: 'block' }, h('h2', {}, `${word(type)}類別`),
     h('ul', { class: 'cat-list' }, activeCats(type).map((c, i) => h('li', {},
-      h('button', { type: 'button', class: 'cat', onclick: () => openCategory(c, type) }, h('span', { class: 'emoji', 'aria-hidden': 'true' }, c.emoji), c.name),
+      h('button', { type: 'button', class: 'cat', onclick: () => openCategory(c, type) }, coin(c.emoji), c.name),
       i > 0 && h('button', { type: 'button', class: 'icon-btn', 'aria-label': `把${c.name}往前移`, onclick: () => moveUp(c) }, icon('up'))))),
     h('button', { type: 'button', class: 'wide', onclick: () => openCategory(null, type) }, `新增${word(type)}類別`));
   return [
@@ -525,7 +535,7 @@ function settingsPage() {
         h('button', { type: 'button', onclick: () => filePicker.click() }, '從備份檔還原'))),
     catList('expense'), catList('income'),
     gone.length > 0 && h('section', { class: 'block' }, h('h2', {}, '已刪除的類別'),
-      h('ul', { class: 'cat-list' }, gone.map(c => h('li', {}, h('span', { class: 'cat' }, h('span', { class: 'emoji', 'aria-hidden': 'true' }, c.emoji), `${c.name}（${word(c.type)}）`),
+      h('ul', { class: 'cat-list' }, gone.map(c => h('li', {}, h('span', { class: 'cat' }, coin(c.emoji), `${c.name}（${word(c.type)}）`),
         h('button', { type: 'button', class: 'pill', onclick: () => save({ putCat: [{ ...c, archived: false, updatedAt: Date.now() }] }) }, '恢復'))))),
     h('section', { class: 'block' }, h('h2', {}, '安裝與離線'),
       h('p', { class: 'fact' }, install.status),
