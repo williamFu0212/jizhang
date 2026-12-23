@@ -12,8 +12,8 @@
   "theme_color": "#0a4636",
   "categories": ["finance"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/coin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/coin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/coin-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
