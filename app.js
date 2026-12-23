@@ -58,7 +58,7 @@ function icon(name) {
 /* ---------- 狀態 ---------- */
 
 const state = {
-  txs: [], cats: [], lastBackupAt: 0, changedAt: 0, theme: 'light',
+  txs: [], cats: [], lastBackupAt: 0, changedAt: 0, theme: 'light', palette: 'jade',
   tab: 'list', month: L.toDateKey().slice(0, 7), months: 1, type: 'expense', today: L.toDateKey(),
 };
 const catOf = id => state.cats.find(c => c.id === id) ?? { id, name: '未知類別', emoji: '❔', archived: true };
@@ -545,10 +545,16 @@ async function restore(file) {
 /* ---------- 設定 ---------- */
 
 const THEMES = [['light', '淺色'], ['dark', '深色'], ['auto', '跟隨手機']];
+const PALETTES = [['jade', '翡翠綠'], ['porcelain', '青花'], ['grape', '葡萄紫'], ['cinnabar', '朱紅'],
+  ['noir', '墨金'], ['hojicha', '焙茶'], ['sakura', '櫻花'], ['ember', '橘黑']];
 const phoneDark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const dark = state.theme === 'dark' || (state.theme === 'auto' && phoneDark.matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const root = document.documentElement;
+  root.dataset.theme = dark ? 'dark' : 'light';
+  root.dataset.palette = PALETTES.some(([id]) => id === state.palette) ? state.palette : 'jade';
+  // 手機最上方的狀態列跟著封面的顏色
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--cover-2').trim();
 }
 phoneDark.addEventListener('change', applyTheme);
 
@@ -556,6 +562,11 @@ phoneDark.addEventListener('change', applyTheme);
 const filePicker = h('input', { type: 'file', accept: '.json,.txt,application/json,text/plain', hidden: true,
   onchange: () => { restore(filePicker.files[0]); filePicker.value = ''; } });
 document.body.append(filePicker);
+
+// 色塊自己帶 data-palette，所以每格都用該配色的顏色畫。
+const palettePicker = () => h('div', { class: 'palettes', role: 'group', 'aria-label': '配色' }, PALETTES.map(([id, name]) =>
+  h('button', { type: 'button', 'aria-pressed': String(id === document.documentElement.dataset.palette), onclick: () => save({ meta: { palette: id } }) },
+    h('span', { class: 'swatch-ring' }, h('span', { class: 'swatch', 'data-palette': id })), name)));
 
 function settingsPage() {
   const last = state.lastBackupAt ? `上次備份：${slash(L.toDateKey(new Date(state.lastBackupAt)))}` : '還沒有備份過';
@@ -574,6 +585,7 @@ function settingsPage() {
         h('button', { type: 'button', class: 'primary', onclick: () => backup() }, '備份帳目'),
         h('button', { type: 'button', onclick: () => backup(true) }, '下載備份檔'),
         h('button', { type: 'button', onclick: () => filePicker.click() }, '從備份檔還原'))),
+    h('section', { class: 'block' }, h('h2', {}, '配色'), palettePicker()),
     h('section', { class: 'block' }, h('h2', {}, '外觀'),
       segment('外觀', THEMES, state.theme, theme => save({ meta: { theme } }))),
     catList('expense'), catList('income'),

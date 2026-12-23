@@ -1,30 +1,140 @@
-/* 主題是存摺與鈔票：翡翠封面配金色雕刻花紋，內頁有水波浮水印，印章紅只給「記一筆」和最後確認。 */
+/* 主題是存摺與鈔票：封面有雕刻花紋，內頁有水波浮水印，印章色只給「記一筆」和最後確認。顏色由配色決定，預設是翡翠綠。 */
 @font-face { font-family: Numerals; src: url("./numerals.woff2") format("woff2"); font-display: swap; }
 
-:root {
-  color-scheme: only light;
-  --jade-1: #11705a; --jade-2: #0a4636; --jade-3: #06302a; --gold: #e6cb8b; --gold-deep: #a57c2c;
+:root, [data-palette=jade] {
+  --cover-1: #11705a; --cover-2: #0a4636; --cover-3: #06302a; --gold: #e6cb8b; --gold-deep: #a57c2c;
   --on-cover: #f4fbf7; --on-cover-soft: #d5e9df;
   --paper: #e3ede8; --paper-2: #f1f6f3; --sheet: #fdfefd; --tile: #eef5f1; --key: #eff5f2; --pick: #fdfefd; --ink: #10261e; --soft: #4d6459;
   --rule: #d5e2db; --engrave: #1c6a51; --engrave-opacity: .17;
   --seal-1: #d0443a; --seal-2: #a8241e; --on-seal: #fff; --bar-1: #2c8a6b; --bar-2: #146b50; --track: #dfeae4;
   --income: #0b6b4c; --danger: #a8231d; --focus: #146b50;
   --lift: 0 1px 1px #0f3b2c0f, 0 6px 18px -8px #0f3b2c38; --float: 0 2px 4px #0f3b2c14, 0 16px 34px -14px #0f3b2c73;
+  --foil: #e6cb8b; --accent: #0b6b4c; --cover-seg: #04211a80; --pick-1: #f4e2b4; --pick-2: #dcbc72; --on-pick: #2b2006; --seal-ring: #ffffff5c; --toast: #0c241c; --on-toast: #f8f6f6; --toast-act: #e6cb8b; --foil-opacity: 1; --press: var(--accent); --on-press: var(--sheet); --today: var(--danger);
+}
+:root {
+  color-scheme: only light;
   --edge: 16px;
   font: 16px/1.5 system-ui, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   color: var(--ink); background: var(--paper);
   -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 }
 /* 深淺由 App 的「外觀」設定決定（app.js 的 applyTheme），不直接跟著手機。 */
-:root[data-theme=dark] {
-  color-scheme: dark;
-  --jade-1: #0e5745; --jade-2: #083a2e; --jade-3: #052620;
+[data-theme=dark], [data-theme=dark] [data-palette=jade] {
+  --cover-1: #0e5745; --cover-2: #083a2e; --cover-3: #052620;
   --paper: #0a1512; --paper-2: #0f1f1a; --sheet: #162822; --tile: #1e342c; --key: #1e332b; --pick: #41695a; --ink: #ebf4ef; --soft: #a3bbb0;
   --rule: #294138; --engrave: #58b393; --engrave-opacity: .13;
   --seal-1: #cf453b; --seal-2: #a62a23; --bar-1: #6cc9a6; --bar-2: #3f9e7d; --track: #233a32;
-  --income: #7ad7b1; --danger: #ff9d95; --focus: #7ad7b1;
+  --income: #7ad7b1; --accent: #7ad7b1; --danger: #ff9d95; --focus: #7ad7b1;
   --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
 }
+/* 配色：每種都有淺色和深色。名稱與順序在 app.js 的 PALETTES。改顏色後跑 npm test，會檢查文字清不清楚。 */
+/* 青花 */
+[data-palette=porcelain] {
+  --cover-1: #2a63aa; --cover-2: #163d7a; --cover-3: #0c2552; --gold: #dce9f8; --foil: #dce9f8; --gold-deep: #5b84ba; --on-cover: #fbf8f7; --on-cover-soft: #dee9f7;
+  --paper: #e3ebf5; --paper-2: #f1f5fa; --sheet: #fefefe; --tile: #eef4fb; --key: #eff4fa; --pick: #fefefe; --ink: #132234; --soft: #4e5f75; --rule: #d5dfec; --track: #dfe8f3; --engrave: #365c8c;
+  --seal-1: #d0443a; --seal-2: #a8241e; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #4a86cc; --bar-2: #1d5196; --accent: #1d5196; --focus: #1d5196;
+  --cover-seg: #0c255299; --pick-1: #f6faff; --pick-2: #cfe0f4; --on-pick: #0c2552; --toast: #0f1f3d; --toast-act: #dce9f8; --foil-opacity: 1;
+  --lift: 0 1px 1px #1a2e520f, 0 6px 18px -8px #1a2e5238; --float: 0 2px 4px #1a2e5214, 0 16px 34px -14px #1a2e5273;
+}
+[data-theme=dark][data-palette=porcelain], [data-theme=dark] [data-palette=porcelain] {
+  --cover-1: #1d5190; --cover-2: #082c62; --cover-3: #02153d; --gold: #dce9f8; --foil: #dce9f8; --gold-deep: #5b84ba; --on-cover: #fbf8f7; --on-cover-soft: #dee9f7;
+  --paper: #0c131c; --paper-2: #121c29; --sheet: #192434; --tile: #213043; --key: #212f41; --pick: #466184; --ink: #ebf2fb; --soft: #a5b6cd; --rule: #2c3c51; --track: #263549; --engrave: #78a1d6;
+  --seal-1: #cc4137; --seal-2: #a8241e; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #68a5ee; --bar-2: #4075bd; --accent: #9cc3f2; --focus: #9cc3f2;
+  --cover-seg: #02153d99; --pick-1: #f6faff; --pick-2: #cfe0f4; --on-pick: #0c2552; --toast: #0f1f3d; --toast-act: #dce9f8; --foil-opacity: 1;
+  --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
+}
+/* 葡萄紫 */
+[data-palette=grape] {
+  --cover-1: #70459a; --cover-2: #482766; --cover-3: #2d1645; --gold: #f2cbb6; --foil: #f2cbb6; --gold-deep: #b0765b; --on-cover: #fbf8f7; --on-cover-soft: #ece4f4;
+  --paper: #ede8f2; --paper-2: #f6f3f9; --sheet: #fefdff; --tile: #f5f1f9; --key: #f5f2f8; --pick: #fefdff; --ink: #261c2f; --soft: #64586f; --rule: #e2dbe8; --track: #eae4f0; --engrave: #694c82;
+  --seal-1: #c93f78; --seal-2: #9a2459; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #9a6cc6; --bar-2: #673a90; --accent: #673a90; --focus: #673a90;
+  --cover-seg: #2d164599; --pick-1: #fbe6db; --pick-2: #ecbfa6; --on-pick: #2d1645; --toast: #231433; --toast-act: #f2cbb6; --foil-opacity: 1;
+  --lift: 0 1px 1px #3321470f, 0 6px 18px -8px #33214738; --float: 0 2px 4px #33214714, 0 16px 34px -14px #33214773;
+}
+[data-theme=dark][data-palette=grape], [data-theme=dark] [data-palette=grape] {
+  --cover-1: #5c3581; --cover-2: #361850; --cover-3: #1d0731; --gold: #f2cbb6; --foil: #f2cbb6; --gold-deep: #b0765b; --on-cover: #fbf8f7; --on-cover-soft: #ece4f4;
+  --paper: #151019; --paper-2: #1f1825; --sheet: #28202f; --tile: #342a3d; --key: #33293c; --pick: #69567a; --ink: #f4eff9; --soft: #bbafc6; --rule: #41364b; --track: #3a2f43; --engrave: #ae8fca;
+  --seal-1: #c53c75; --seal-2: #9a2459; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #b98be7; --bar-2: #8a5db6; --accent: #d3b2f0; --focus: #d3b2f0;
+  --cover-seg: #1d073199; --pick-1: #fbe6db; --pick-2: #ecbfa6; --on-pick: #2d1645; --toast: #231433; --toast-act: #f2cbb6; --foil-opacity: 1;
+  --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
+}
+/* 朱紅 */
+[data-palette=cinnabar] {
+  --cover-1: #b2332a; --cover-2: #8d1f1c; --cover-3: #5e1012; --gold: #f4d68f; --foil: #f4d68f; --gold-deep: #b98a35; --on-cover: #fbf8f7; --on-cover-soft: #f6e3de;
+  --paper: #f2e8e5; --paper-2: #f9f3f2; --sheet: #fffdfd; --tile: #f9f1ef; --key: #f8f2f0; --pick: #fffdfd; --ink: #2e1c17; --soft: #6e5852; --rule: #e9dbd7; --track: #f0e4e1; --engrave: #844839;
+  --seal-1: #f3d58d; --seal-2: #d6a94e; --on-seal: #4c1511; --seal-ring: #7a2a1a5c; --bar-1: #d8604d; --bar-2: #a42a20; --accent: #a42a20; --focus: #a42a20;
+  --cover-seg: #5e101299; --pick-1: #f8e5b6; --pick-2: #e0be72; --on-pick: #5e1012; --toast: #4a1816; --toast-act: #f4d68f; --foil-opacity: 1;
+  --lift: 0 1px 1px #6024210f, 0 6px 18px -8px #60242138; --float: 0 2px 4px #60242114, 0 16px 34px -14px #60242173;
+}
+[data-theme=dark][data-palette=cinnabar], [data-theme=dark] [data-palette=cinnabar] {
+  --cover-1: #97241d; --cover-2: #740e0f; --cover-3: #470005; --gold: #f4d68f; --foil: #f4d68f; --gold-deep: #b98a35; --on-cover: #fbf8f7; --on-cover-soft: #f6e3de;
+  --paper: #19100e; --paper-2: #251814; --sheet: #2f1f1b; --tile: #3c2924; --key: #3b2924; --pick: #78564d; --ink: #f9efec; --soft: #c6aea8; --rule: #4a3530; --track: #432f2a; --engrave: #ce8b7a;
+  --seal-1: #f0d28a; --seal-2: #d6a94e; --on-seal: #4c1511; --seal-ring: #7a2a1a5c; --bar-1: #fb806b; --bar-2: #cd5244; --accent: #ffaa9c; --focus: #ffaa9c;
+  --cover-seg: #47000599; --pick-1: #f8e5b6; --pick-2: #e0be72; --on-pick: #5e1012; --toast: #4a1816; --toast-act: #f4d68f; --foil-opacity: 1;
+  --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
+}
+/* 墨金 */
+[data-palette=noir] {
+  --cover-1: #3d4045; --cover-2: #232529; --cover-3: #131417; --gold: #dcc083; --foil: #dcc083; --gold-deep: #a5864a; --on-cover: #fbf8f7; --on-cover-soft: #efe7d8;
+  --paper: #eceae6; --paper-2: #f5f4f2; --sheet: #fefefd; --tile: #f4f3f0; --key: #f4f3f1; --pick: #fefefd; --ink: #242119; --soft: #625d55; --rule: #e1ded9; --track: #e9e7e2; --engrave: #655941;
+  --seal-1: #c8463b; --seal-2: #9c241d; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #c9a251; --bar-2: #8f6c22; --accent: #76581a; --focus: #76581a;
+  --cover-seg: #13141799; --pick-1: #f3e2b6; --pick-2: #d8b86f; --on-pick: #131417; --toast: #0d0d0f; --toast-act: #dcc083; --foil-opacity: 1;
+  --lift: 0 1px 1px #1a1b1d0f, 0 6px 18px -8px #1a1b1d38; --float: 0 2px 4px #1a1b1d14, 0 16px 34px -14px #1a1b1d73;
+}
+[data-theme=dark][data-palette=noir], [data-theme=dark] [data-palette=noir] {
+  --cover-1: #2d2f34; --cover-2: #141619; --cover-3: #060709; --gold: #dcc083; --foil: #dcc083; --gold-deep: #a5864a; --on-cover: #fbf8f7; --on-cover-soft: #efe7d8;
+  --paper: #14120f; --paper-2: #1e1b16; --sheet: #26231d; --tile: #322e27; --key: #312d26; --pick: #655f51; --ink: #f3f1ee; --soft: #b8b4ab; --rule: #3f3b32; --track: #38342c; --engrave: #aa9d82;
+  --seal-1: #c54338; --seal-2: #9c241d; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #eac271; --bar-2: #b49049; --accent: #e2c684; --focus: #e2c684;
+  --cover-seg: #06070999; --pick-1: #f3e2b6; --pick-2: #d8b86f; --on-pick: #131417; --toast: #0d0d0f; --toast-act: #dcc083; --foil-opacity: 1;
+  --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
+}
+/* 焙茶 */
+[data-palette=hojicha] {
+  --cover-1: #835330; --cover-2: #623a1f; --cover-3: #3f2311; --gold: #f0d8aa; --foil: #f0d8aa; --gold-deep: #a97a45; --on-cover: #fbf8f7; --on-cover-soft: #f2e6d9;
+  --paper: #f3e8dd; --paper-2: #f9f4ee; --sheet: #fffdfc; --tile: #f9f2e9; --key: #f8f2eb; --pick: #fffdfc; --ink: #301c03; --soft: #70593f; --rule: #eadccd; --track: #f0e5d8; --engrave: #7b5117;
+  --seal-1: #667f3a; --seal-2: #465c24; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #bf8149; --bar-2: #87532c; --accent: #7d4a24; --focus: #7d4a24;
+  --cover-seg: #3f231199; --pick-1: #f7e6c4; --pick-2: #dfbf8a; --on-pick: #3f2311; --toast: #321f13; --toast-act: #f0d8aa; --foil-opacity: 1;
+  --lift: 0 1px 1px #432c1e0f, 0 6px 18px -8px #432c1e38; --float: 0 2px 4px #432c1e14, 0 16px 34px -14px #432c1e73;
+}
+[data-theme=dark][data-palette=hojicha], [data-theme=dark] [data-palette=hojicha] {
+  --cover-1: #6d4223; --cover-2: #4d2a12; --cover-3: #2c1405; --gold: #f0d8aa; --foil: #f0d8aa; --gold-deep: #a97a45; --on-cover: #fbf8f7; --on-cover-soft: #f2e6d9;
+  --paper: #1a1006; --paper-2: #261807; --sheet: #30200d; --tile: #3e2a12; --key: #3d2a12; --pick: #7b572a; --ink: #f9f0e5; --soft: #c8b095; --rule: #4c361c; --track: #443017; --engrave: #c3955e;
+  --seal-1: #637c37; --seal-2: #465c24; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #e0a068; --bar-2: #ad764f; --accent: #e6b98d; --focus: #e6b98d;
+  --cover-seg: #2c140599; --pick-1: #f7e6c4; --pick-2: #dfbf8a; --on-pick: #3f2311; --toast: #321f13; --toast-act: #f0d8aa; --foil-opacity: 1;
+  --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
+}
+/* 橘黑 */
+[data-palette=ember] {
+  --cover-1: #33302e; --cover-2: #1c1a19; --cover-3: #0d0c0b; --gold: #ff9a45; --foil: #ff9a45; --gold-deep: #d9772b; --on-cover: #fbf8f7; --on-cover-soft: #f4e4da;
+  --paper: #ede9e7; --paper-2: #f6f4f3; --sheet: #fefefd; --tile: #f5f2f1; --key: #f5f3f1; --pick: #fefefd; --ink: #261f1b; --soft: #645c57; --rule: #e2ddda; --track: #eae6e3; --engrave: #6b5648;
+  --seal-1: #ff9a3c; --seal-2: #ee6f12; --on-seal: #1f0f04; --seal-ring: #7a2a1a5c; --bar-1: #ff9336; --bar-2: #dd5f0a; --accent: #a84300; --focus: #a84300; --press: #ff9434; --on-press: #1f0f04; --today: #a84300;
+  --cover-seg: #0d0c0b99; --pick-1: #ffb163; --pick-2: #f5822a; --on-pick: #1f0f04; --toast: #070606; --toast-act: #ff9a45; --foil-opacity: 1;
+  --lift: 0 1px 1px #1313120f, 0 6px 18px -8px #13131238; --float: 0 2px 4px #13131214, 0 16px 34px -14px #13131273;
+}
+[data-theme=dark][data-palette=ember], [data-theme=dark] [data-palette=ember] {
+  --cover-1: #23201e; --cover-2: #0d0c0b; --cover-3: #030202; --gold: #ff9a45; --foil: #ff9a45; --gold-deep: #d9772b; --on-cover: #fbf8f7; --on-cover-soft: #f4e4da;
+  --paper: #151210; --paper-2: #1f1a17; --sheet: #28221f; --tile: #342d29; --key: #332c28; --pick: #695d54; --ink: #f4f1ee; --soft: #bbb3ad; --rule: #413935; --track: #3a332e; --engrave: #b1998a;
+  --seal-1: #fc9738; --seal-2: #ee6f12; --on-seal: #1f0f04; --seal-ring: #7a2a1a5c; --bar-1: #ffc49b; --bar-2: #ff8c53; --accent: #ffa75c; --focus: #ffa75c; --press: #ff9434; --on-press: #1f0f04; --today: #ffa75c;
+  --cover-seg: #03020299; --pick-1: #ffb163; --pick-2: #f5822a; --on-pick: #1f0f04; --toast: #070606; --toast-act: #ff9a45; --foil-opacity: 1;
+  --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
+}
+/* 櫻花 */
+[data-palette=sakura] {
+  --cover-1: #fde3e8; --cover-2: #f7cbd6; --cover-3: #f0b3c4; --gold: #9c3259; --foil: #c4577d; --gold-deep: #db8fa9; --on-cover: #561a32; --on-cover-soft: #7a3350;
+  --paper: #f2e7ea; --paper-2: #f9f3f4; --sheet: #fffdfe; --tile: #f9f1f3; --key: #f8f1f3; --pick: #fffdfe; --ink: #2e1a20; --soft: #6e565d; --rule: #e9dade; --track: #f0e3e6; --engrave: #834459;
+  --seal-1: #c43f6c; --seal-2: #a32852; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #e07a9e; --bar-2: #b83c69; --accent: #a8305c; --focus: #a8305c;
+  --cover-seg: #ffffff70; --pick-1: #ffffff; --pick-2: #fff1f5; --on-pick: #7a2144; --toast: #2a121c; --toast-act: #f5b9cb; --foil-opacity: .62;
+  --lift: 0 1px 1px #3c1f2b0f, 0 6px 18px -8px #3c1f2b38; --float: 0 2px 4px #3c1f2b14, 0 16px 34px -14px #3c1f2b73;
+}
+[data-theme=dark][data-palette=sakura], [data-theme=dark] [data-palette=sakura] {
+  --cover-1: #7a3650; --cover-2: #552238; --cover-3: #381424; --gold: #f5b9cb; --foil: #f5b9cb; --gold-deep: #db8fa9; --on-cover: #fbf8f7; --on-cover-soft: #f5e2e7;
+  --paper: #190f12; --paper-2: #25171b; --sheet: #2f1e23; --tile: #3c282e; --key: #3b272d; --pick: #78535e; --ink: #f9eef1; --soft: #c6adb3; --rule: #4a343a; --track: #432e34; --engrave: #cd879c;
+  --seal-1: #c13c69; --seal-2: #a32852; --on-seal: #ffffff; --seal-ring: #ffffff5c; --bar-1: #fe9dbd; --bar-2: #e2628c; --accent: #f6aac3; --focus: #f6aac3;
+  --cover-seg: #38142499; --pick-1: #ffffff; --pick-2: #fff1f5; --on-pick: #7a2144; --toast: #2a121c; --toast-act: #f5b9cb; --foil-opacity: 1;
+  --lift: 0 1px 0 #ffffff0a inset, 0 8px 20px -10px #000c; --float: 0 1px 0 #ffffff12 inset, 0 18px 36px -14px #000e;
+}
+:root[data-theme=dark] { color-scheme: dark; }
+
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body { min-height: 100dvh; padding-bottom: calc(116px + env(safe-area-inset-bottom)); overscroll-behavior-y: none; }
@@ -56,7 +166,12 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .cover { position: relative; isolation: isolate; color: var(--on-cover); padding: calc(10px + env(safe-area-inset-top)) var(--edge) 26px; }
 .cover::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 28px 28px; box-shadow: var(--float), inset 0 -1px 0 color-mix(in srgb, var(--gold) 55%, transparent);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--jade-2) 70%, transparent), transparent 75%), linear-gradient(200deg, transparent 30%, color-mix(in srgb, var(--jade-3) 75%, transparent)), url("./rosette.svg") calc(100% + 96px) 42% / 380px no-repeat, url("./rosette.svg") -150px 130% / 300px no-repeat, linear-gradient(165deg, var(--jade-1), var(--jade-2) 60%, var(--jade-3));
+  background: linear-gradient(200deg, transparent 30%, color-mix(in srgb, var(--cover-3) 75%, transparent)), linear-gradient(165deg, var(--cover-1), var(--cover-2) 60%, var(--cover-3));
+}
+.cover::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 0 0 28px 28px; pointer-events: none; opacity: var(--foil-opacity);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--foil) 30%, transparent), var(--foil) 75%);
+  -webkit-mask: url("./rosette.svg") calc(100% + 96px) 42% / 380px no-repeat, url("./rosette.svg") -150px 130% / 300px no-repeat; mask: url("./rosette.svg") calc(100% + 96px) 42% / 380px no-repeat, url("./rosette.svg") -150px 130% / 300px no-repeat;
 }
 .cover :focus-visible { outline-color: var(--gold); }
 .cover.plain { padding-bottom: 16px; }
@@ -89,12 +204,12 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .cover:not(.with-book) + .banner { margin-top: 16px; }
 .cover.with-book + .banner { margin-top: 74px; }
 .banner p { flex: 1; }
-.banner button { font-weight: 700; min-height: 40px; padding: 0 16px; border-radius: 10px; color: var(--income); background: var(--tile); white-space: nowrap; }
+.banner button { font-weight: 700; min-height: 40px; padding: 0 16px; border-radius: 10px; color: var(--accent); background: var(--tile); white-space: nowrap; }
 .day { display: grid; grid-template-columns: 46px 1fr; gap: 10px; padding: 14px var(--edge) 0 10px; }
 .day h3 { display: grid; justify-items: center; align-content: start; padding-top: 9px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--soft); }
 .day h3 .fig { font-size: 30px; line-height: 1; color: var(--ink); }
-.day h3.today { color: var(--danger); font-weight: 700; }
-.day h3.today .fig { color: var(--danger); }
+.day h3.today { color: var(--today); font-weight: 700; }
+.day h3.today .fig { color: var(--today); }
 .day li + li { border-top: 1px solid var(--rule); margin-left: 68px; }
 .day li + li .tx { margin-left: -68px; width: calc(100% + 68px); }
 .tx { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 9px 16px 9px 12px; text-align: left; }
@@ -116,9 +231,9 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 14px; background: var(--track); }
 .segment button { min-height: 42px; padding: 0 6px; font-weight: 600; color: var(--soft); white-space: nowrap; border-radius: 11px; }
 .segment button[aria-pressed=true] { color: var(--ink); background: var(--pick); box-shadow: 0 1px 3px #0b2e2338; }
-.cover .segment { margin-top: 6px; background: #04211a80; box-shadow: inset 0 0 0 1px #ffffff1f; }
+.cover .segment { margin-top: 6px; background: var(--cover-seg); box-shadow: inset 0 0 0 1px #ffffff1f; }
 .cover .segment button { color: var(--on-cover); }
-.cover .segment button[aria-pressed=true] { color: #2b2006; background: linear-gradient(#f4e2b4, #dcbc72); }
+.cover .segment button[aria-pressed=true] { color: var(--on-pick); background: linear-gradient(var(--pick-1), var(--pick-2)); }
 
 /* 統計 */
 .total { display: grid; margin-top: 20px; }
@@ -146,12 +261,12 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   background: var(--sheet); box-shadow: var(--float), 0 0 0 1px var(--rule);
 }
 #tabs button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 58px; font-size: 14px; font-weight: 600; color: var(--soft); border-radius: 17px; }
-#tabs button[aria-current] { color: var(--income); background: var(--tile); }
+#tabs button[aria-current] { color: var(--accent); background: var(--tile); }
 /* 印章 */
 #tabs .new, .primary {
   position: relative; color: var(--on-seal); background: linear-gradient(170deg, var(--seal-1), var(--seal-2)); box-shadow: 0 8px 16px -8px var(--seal-2), inset 0 0 0 3px transparent;
 }
-#tabs .new::after, .primary::after { content: ""; position: absolute; inset: 4px; border: 1px solid #ffffff5c; border-radius: 13px; pointer-events: none; }
+#tabs .new::after, .primary::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--seal-ring); border-radius: 13px; pointer-events: none; }
 #tabs .new { grid-auto-flow: column; justify-content: center; align-items: center; gap: 6px; font-size: 18px; font-weight: 700; letter-spacing: .06em; }
 #tabs .new:active, .primary:active { filter: brightness(.9); }
 
@@ -161,7 +276,7 @@ dialog.sheet {
   color: var(--ink); background: var(--sheet); border-radius: 28px 28px 0 0; padding: 18px var(--edge) calc(12px + env(safe-area-inset-bottom)); overscroll-behavior: contain;
 }
 dialog.sheet::before { content: ""; position: absolute; top: 8px; left: calc(50% - 20px); width: 40px; height: 4px; border-radius: 2px; background: var(--rule); }
-dialog::backdrop { background: #04140fb3; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+dialog::backdrop { background: color-mix(in srgb, var(--toast) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 dialog[open] { animation: rise .26s cubic-bezier(.2, .8, .2, 1); }
 @keyframes rise { from { transform: translateY(48px); opacity: .3; } }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-right: -8px; }
@@ -178,19 +293,20 @@ dialog[open] { animation: rise .26s cubic-bezier(.2, .8, .2, 1); }
 .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
 .months button { position: relative; min-height: 64px; padding-bottom: 6px; border-radius: 16px; background: var(--tile); }
 .months b { font-size: 25px; margin-right: 2px; }
-.months .now { color: var(--danger); font-weight: 700; }
+.months .now { color: var(--today); font-weight: 700; }
 .months .used::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--bar-1); }
-.years button[aria-pressed=true], .months button[aria-pressed=true] { color: var(--sheet); background: var(--income); }
+.years button[aria-pressed=true], .months button[aria-pressed=true] { color: var(--on-press); background: var(--press); }
 .months button[aria-pressed=true]::after { background: currentColor; }
 
-/* 記一筆：金額寫在像支票的翡翠底上 */
+/* 記一筆：金額寫在像支票的封面色上 */
 .entry[open] { display: flex; flex-direction: column; gap: 10px; }
 .amount {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; min-height: 78px; padding: 6px 20px; border-radius: 18px; overflow: hidden; color: var(--on-cover);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--jade-3) 70%, transparent)), url("./rosette.svg") -70px 48% / 230px no-repeat, linear-gradient(160deg, var(--jade-1), var(--jade-3));
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; min-height: 78px; padding: 6px 20px; border-radius: 18px; overflow: hidden; isolation: isolate; color: var(--on-cover);
+  background: linear-gradient(160deg, var(--cover-1), var(--cover-3));
 }
+.amount::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--foil-opacity); background: linear-gradient(90deg, var(--foil), color-mix(in srgb, var(--foil) 30%, transparent) 60%); -webkit-mask: url("./rosette.svg") -70px 48% / 230px no-repeat; mask: url("./rosette.svg") -70px 48% / 230px no-repeat; }
 .amount::after { content: ""; position: absolute; inset: 5px; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); border-radius: 13px; pointer-events: none; }
-.amount small { font-size: 15px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 6px var(--jade-3), 0 0 6px var(--jade-3); }
+.amount small { font-size: 15px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 6px var(--cover-3), 0 0 6px var(--cover-3); }
 .amount b { font-size: clamp(30px, 11vw, 44px); line-height: 1.2; white-space: nowrap; }
 .amount i { font-style: normal; font-size: .6em; margin-right: 5px; color: var(--gold); }
 .amount.empty b { opacity: .62; }
@@ -199,7 +315,7 @@ dialog[open] { animation: rise .26s cubic-bezier(.2, .8, .2, 1); }
 .meta { display: grid; gap: 8px; flex: none; }
 .dates { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; }
 .dates button { min-height: 44px; padding: 0 16px; border-radius: 12px; font-weight: 600; background: var(--tile); }
-.dates button[aria-pressed=true] { color: var(--sheet); background: var(--income); }
+.dates button[aria-pressed=true] { color: var(--on-press); background: var(--press); }
 input[type=text], input[type=date] { width: 100%; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 12px; background: var(--tile); }
 input::placeholder { color: var(--soft); opacity: 1; }
 .hint { font-size: 14px; color: var(--soft); flex: none; }
@@ -207,7 +323,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 .cats button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 66px; padding: 5px 2px; font-size: 14px; line-height: 1.2; background: var(--tile); border-radius: 14px; overflow-wrap: anywhere; }
 .cats .emoji { font-size: 25px; line-height: 1; }
 .cats button:active { scale: .95; background: var(--track); }
-.cats button[aria-pressed=true], .emojis button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--income); background: var(--track); }
+.cats button[aria-pressed=true], .emojis button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--accent); background: var(--track); }
 .cats .add { background: none; border: 1px dashed color-mix(in srgb, var(--soft) 60%, transparent); color: var(--soft); }
 .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex: none; }
 .pad button { display: grid; place-items: center; min-height: clamp(40px, 6.2dvh, 50px); border-radius: 13px; font: 600 25px/1 Numerals, system-ui, sans-serif; font-variation-settings: "opsz" 10; background: var(--key); }
@@ -234,6 +350,17 @@ input::placeholder { color: var(--soft); opacity: 1; }
 .plan dd { font-weight: 700; }
 
 /* 設定 */
+/* 每格是縮小的封面，加上「記一筆」的印章色。 */
+.palettes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; }
+.palettes button { display: grid; justify-items: center; gap: 8px; padding: 4px 0 2px; font-size: 14px; line-height: 1.3; color: var(--soft); border-radius: 16px; }
+.palettes button[aria-pressed=true] { color: var(--ink); font-weight: 700; }
+.swatch { position: relative; isolation: isolate; width: calc(100% - 10px); height: 60px; border-radius: 14px; overflow: hidden; background: linear-gradient(165deg, var(--cover-1), var(--cover-2) 60%, var(--cover-3)); }
+.swatch::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: var(--foil-opacity); background: var(--foil); -webkit-mask: url("./rosette.svg") 170% 40% / 110px no-repeat; mask: url("./rosette.svg") 170% 40% / 110px no-repeat; }
+.swatch::after { content: ""; position: absolute; left: 8px; bottom: 8px; width: 26px; height: 12px; border-radius: 6px; background: linear-gradient(170deg, var(--seal-1), var(--seal-2)); }
+.palettes button[aria-pressed=true] .swatch-ring { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4.5px var(--accent); }
+.swatch-ring { display: grid; justify-items: center; width: calc(100% - 10px); border-radius: 14px; }
+.swatch-ring .swatch { width: 100%; }
+.palettes button:active { scale: .96; }
 .block { display: grid; gap: 12px; margin: 16px var(--edge) 0; padding: 18px 16px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 18px; box-shadow: var(--lift); }
 .block h2 { font-size: 18px; }
 .fact { font-weight: 600; }
@@ -248,8 +375,8 @@ input::placeholder { color: var(--soft); opacity: 1; }
 #toast { display: none; }
 #toast:popover-open {
   position: fixed; inset: auto 12px calc(98px + env(safe-area-inset-bottom)); margin: 0 auto; width: auto; max-width: 520px; border: 0; display: flex; align-items: center; gap: 12px;
-  padding: 6px 8px 6px 18px; min-height: 54px; color: #f4fbf7; background: #0c241c; border-radius: 16px; box-shadow: 0 0 0 1px #e6cb8b59, 0 18px 34px -12px #000a;
+  padding: 6px 8px 6px 18px; min-height: 54px; color: var(--on-toast); background: var(--toast); border-radius: 16px; box-shadow: 0 0 0 1px #e6cb8b59, 0 18px 34px -12px #000a;
 }
 #toast span { flex: 1; }
-#toast button { min-height: 44px; padding: 0 14px; font-weight: 700; color: var(--gold); }
+#toast button { min-height: 44px; padding: 0 14px; font-weight: 700; color: var(--toast-act); }
 @media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; } }
